@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Welcome, {{ user.first_name|default:user.username }} </h2>
+<p class="text-muted">Role: <strong>{{ user.get_role_display }}</strong></p>
+<hr>
+{% if role == 'ADMIN' %}
+  <div class="row">
+    <div class="col-md-4"><div class="card p-3"><h5>Users</h5><h2>{{ users }}</h2></div></div>
+    <div class="col-md-4"><div class="card p-3"><h5>Projects</h5><h2>{{ projects }}</h2></div></div>
+    <div class="col-md-4"><div class="card p-3"><h5>Tasks</h5><h2>{{ tasks }}</h2></div></div>
+  </div>
+{% elif role == 'PM' %}
+  <h4>Your Projects</h4>
+  <ul class="list-group">{% for p in projects %}<li class="list-group-item">{{ p.name }} — {{ p.get_status_display }}</li>{% empty %}<li class="list-group-item">No projects yet.</li>{% endfor %}</ul>
+  <a href="{% url 'project_create' %}" class="btn btn-primary mt-3">+ New Project</a>
+{% elif role == 'SM' %}
+  <h4>Your Tasks</h4>
+  <ul class="list-group">{% for t in tasks %}<li class="list-group-item">{{ t.title }} — {{ t.progress }}%</li>{% empty %}<li class="list-group-item">No tasks assigned.</li>{% endfor %}</ul>
+{% elif role == 'CW' %}
+  <h4>Your Inspections</h4>
+  <a href="{% url 'inspection_create' %}" class="btn btn-primary mb-2">+ New Inspection</a>
+  <ul class="list-group">{% for i in inspections %}<li class="list-group-item">{{ i.title }} — {{ i.get_result_display }}</li>{% empty %}<li class="list-group-item">No inspections yet.</li>{% endfor %}</ul>
+{% elif role == 'SK' %}
+  <h4>Inventory</h4>
+  <p>{{ materials|length }} materials</p>
+  <a href="{% url 'material_list' %}" class="btn btn-primary">View Inventory</a>
+{% elif role == 'ACC' %}
+  <h4>Invoices</h4>
+  <p>{{ invoices|length }} invoices</p>
+  <a href="{% url 'invoice_list' %}" class="btn btn-primary">View Invoices</a>
+{% elif role == 'PROC' %}
+  <h4>Purchase Orders</h4>
+  <p>{{ pos|length }} purchase orders</p>
+  <a href="{% url 'po_list' %}" class="btn btn-primary">View Purchase Orders</a>
+{% elif role == 'INT' %}
+  <h4>Projects</h4>
+  <ul class="list-group">{% for p in projects %}<li class="list-group-item">{{ p.name }} — {{ p.get_status_display }}</li>{% empty %}<li class="list-group-item">No projects yet.</li>{% endfor %}</ul>
+{% endif %}
+{% endblock %}
