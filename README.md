@@ -66,14 +66,29 @@ construct_manage/
 └── requirements.txt
 
 # 2. ENVIRONMENT & DATABASE SETUP
-1. create virtual environment
-2. install dependencies
-3. Create the postgresql database
-# Run in psql or pgAdmin:
-# CREATE DATABASE construction_db;
-# CREATE USER con_user WITH PASSWORD 'con_pass';
-# GRANT ALL PRIVILEGES ON DATABASE construction_db TO con_user;
-4. start projects and app
+1. Create a virtual environment and install dependencies.
+2. For local development, the app uses SQLite by default.
+3. To use PostgreSQL locally, set `DATABASE_URL` to your database connection URL.
+4. Create the local database tables with `python manage.py migrate`.
+5. Start the development server with `python manage.py runserver`.
+
+# 3. VERCEL DEPLOYMENT
+Vercel functions cannot connect to a PostgreSQL server running on `localhost`.
+Create a managed PostgreSQL database and add these environment variables in the
+Vercel project settings for every deployment environment you use:
+
+- `DATABASE_URL`: the managed database's PostgreSQL connection URL. Use the
+  provider's pooled URL when available and require SSL.
+- `DJANGO_SECRET_KEY`: a newly generated, private Django secret key.
+- `DJANGO_ALLOWED_HOSTS`: comma-separated allowed hostnames; `.vercel.app` is
+  allowed by default. Include any custom domain here.
+- `DJANGO_DEBUG`: set to `False` in production (it defaults to `False` on Vercel).
+
+After setting these variables, redeploy and run `python manage.py migrate`
+against the same database before logging in. Never commit or share the database
+URL or secret key.
+
+# 4. START PROJECTS AND APP
 django-admin startproject construct_manage
 cd construct_manage
 python manage.py startapp users
@@ -94,11 +109,11 @@ mkdir -p templates/reports
 
 6. requirements.txt
 
-# 3. PROJECT CONFIGURATION
+# 5. PROJECT CONFIGURATION
 construct_manage/settings.py
 construct_manage/urls.py
 
-# 4. USER APP
+# 6. USER APP
 users/models.py
 users/decorators.py
 users/forms.py
@@ -106,42 +121,42 @@ users/views.py
 users/urls.py
 users/admin.py
 
-# 5. PROJECTS APP
+# 7. PROJECTS APP
 projects/models.py
 projects/forms.py
 projects/views.py
 projects/urls.py
 projects/admin.py
 
-# 6. INVENTORY APP (STOREKEEPER)
+# 8. INVENTORY APP (STOREKEEPER)
 inventory/models.py
 inventory/forms.py
 inventory/views.py
 inventory/urls.py
 inventory/admin.py
 
-# 7. PROCUREMENT APP
+# 9. PROCUREMENT APP
 procurement/models.py
 procurement/forms.py
 procurement/views.py
 procurement/urls.py
 procurement/admin.py
 
-# 8. FINANCE APPS (ACCOUNTANT)
+# 10. FINANCE APPS (ACCOUNTANT)
 finance/models.py
 finance/forms.py
 finance/views.py
 finance/urls.py
 finance/admin.py
 
-# 9. REPORTS APP (CLERKS OF WORKS)
+# 11. REPORTS APP (CLERKS OF WORKS)
 reports/models.py
 reports/forms.py
 reports/views.py
 reports/urls.py
 reports/admin.py
 
-# 10. TEMPLATES
+# 12. TEMPLATES
 templates/base.html
 templates/registration/login.html
 templates/dashboard.html
