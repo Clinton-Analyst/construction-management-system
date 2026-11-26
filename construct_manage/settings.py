@@ -7,6 +7,10 @@ from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+from dotenv import load_dotenv
+
+load_dotenv(BASE_DIR / '.env')  # local only; harmless on Vercel where no .env exists
+
 ON_VERCEL = os.environ.get('VERCEL') == '1'
 DEBUG = not ON_VERCEL and os.environ.get(
     'DJANGO_DEBUG', 'True'
@@ -77,25 +81,20 @@ TEMPLATES = [
 WSGI_APPLICATION = 'construct_manage.wsgi.application'
 
 DATABASE_URL = os.environ.get('DATABASE_URL')
-if DATABASE_URL:
-    DATABASES = {
-        'default': dj_database_url.parse(
-            DATABASE_URL,
-            conn_max_age=0,
-            ssl_require=not DEBUG,
-        )
-    }
-elif DEBUG:
-    DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.sqlite3',
-            'NAME': BASE_DIR / 'db.sqlite3',
-        }
-    }
-else:
+if not DATABASE_URL:
     raise ImproperlyConfigured(
-        'Set DATABASE_URL to a reachable PostgreSQL database in production.'
+        'Set DATABASE_URL to a PostgreSQL connection string, e.g. '
+        'postgres://cms_user:password@localhost:5432/cms_db'
     )
+
+DATABASES = {
+    'default': dj_database_url.parse(
+        DATABASE_URL,
+        conn_max_age=0 if ON_VERCEL else 60,
+        ssl_require=not DEBUG,
+    )
+}
+
 
 AUTH_USER_MODEL = 'users.CustomUser'
 

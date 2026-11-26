@@ -160,3 +160,7 @@ reports/admin.py
 templates/base.html
 templates/registration/login.html
 templates/dashboard.html
+
+7. Production on Vercel
+
+localhost only exists on your laptop, and Vercel can't reach it. It needs a hosted PostgreSQL database (Neon, Supabase, or Vercel's Postgres integration). Copy that provider's connection string into Vercel under Settings → Environment Variables as DATABASE_URL, alongside DJANGO_SECRET_KEY. Then run migrate once against that database by temporarily putting its URL in your local .env. Your ssl_require=not DEBUG setting already enforces SSL there, which hosted providers require.
