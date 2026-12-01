@@ -1,0 +1,14 @@
+{
+  "builds": [
+    {
+      "src": "construct_manage/wsgi.py",
+      "use": "@vercel/python"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "construct_manage/wsgi.py"
+    }
+  ]
+}

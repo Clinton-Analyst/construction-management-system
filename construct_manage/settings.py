@@ -80,20 +80,33 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'construct_manage.wsgi.application'
 
-DATABASE_URL = os.environ.get('DATABASE_URL')
-if not DATABASE_URL:
-    raise ImproperlyConfigured(
-        'Set DATABASE_URL to a PostgreSQL connection string, e.g. '
-        'postgres://cms_user:password@localhost:5432/cms_db'
-    )
+DATABASE_URL = (
+    os.environ.get('DATABASE_URL')
+    or os.environ.get('POSTGRES_URL')
+    or os.environ.get('POSTGRES_PRISMA_URL')
+)
 
-DATABASES = {
-    'default': dj_database_url.parse(
-        DATABASE_URL,
-        conn_max_age=0 if ON_VERCEL else 60,
-        ssl_require=not DEBUG,
+if DATABASE_URL:
+    DATABASES = {
+        'default': dj_database_url.parse(
+            DATABASE_URL,
+            conn_max_age=0 if ON_VERCEL else 60,
+            ssl_require=not DEBUG,
+        )
+    }
+elif ON_VERCEL:
+    raise ImproperlyConfigured(
+        'Set DATABASE_URL (or POSTGRES_URL) in Vercel to a hosted '
+        'PostgreSQL connection string. localhost databases are not '
+        'reachable from Vercel.'
     )
-}
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
 
 
 AUTH_USER_MODEL = 'users.CustomUser'
