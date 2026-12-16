@@ -80,7 +80,9 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'construct_manage.wsgi.application'
 
-DATABASE_URL = os.environ.get('DATABASE_URL')
+# A password-based URL from Neon can override an integration-provided URL.
+# This also supports integrations that inject a passwordless URL for token-aware clients.
+DATABASE_URL = os.environ.get('DJANGO_DATABASE_URL') or os.environ.get('DATABASE_URL')
 DEPLOYMENT_SETUP_PENDING = ON_VERCEL and not DATABASE_URL
 
 if DATABASE_URL:
