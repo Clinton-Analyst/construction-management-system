@@ -46,9 +46,16 @@ def task_create(request):
 def task_update_progress(request, pk):
     task = get_object_or_404(Task, pk=pk)
     if request.method == 'POST':
-        task.progress = int(request.POST.get('progress', task.progress))
+        try:
+            progress = int(request.POST.get('progress', ''))
+        except (TypeError, ValueError):
+            progress = -1
+        if not 0 <= progress <= 100:
+            messages.error(request, "Progress must be a number from 0 to 100.")
+            return redirect('task_list')
+        task.progress = progress
         task.status = 'DONE' if task.progress == 100 else task.status
         task.save()
         messages.success(request, "Progress updated.")
         return redirect('task_list')
-    return render(request, 'projects/task_form.html', {'task': task})
+    return redirect('task_list')
