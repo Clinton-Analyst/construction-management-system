@@ -1,5 +1,4 @@
 from django import forms
-from django.conf.locale import vi
 from django.contrib.auth.forms import UserCreationForm
 from .models import CustomUser
 
