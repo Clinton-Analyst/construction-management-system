@@ -80,11 +80,8 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'construct_manage.wsgi.application'
 
-DATABASE_URL = (
-    os.environ.get('DATABASE_URL')
-    or os.environ.get('POSTGRES_URL')
-    or os.environ.get('POSTGRES_PRISMA_URL')
-)
+DATABASE_URL = os.environ.get('DATABASE_URL')
+DEPLOYMENT_SETUP_PENDING = ON_VERCEL and not DATABASE_URL
 
 if DATABASE_URL:
     DATABASES = {
@@ -94,12 +91,13 @@ if DATABASE_URL:
             ssl_require=not DEBUG,
         )
     }
+    # Neon's pooled endpoint uses transaction pooling, which cannot keep a
+    # server-side cursor open after a transaction ends.
+    DATABASES['default']['DISABLE_SERVER_SIDE_CURSORS'] = True
 elif ON_VERCEL:
-    raise ImproperlyConfigured(
-        'Set DATABASE_URL (or POSTGRES_URL) in Vercel to a hosted '
-        'PostgreSQL connection string. localhost databases are not '
-        'reachable from Vercel.'
-    )
+    # The first deployment can show setup instructions before Neon is connected.
+    # Never create a temporary SQLite database on Vercel: its filesystem is ephemeral.
+    DATABASES = {'default': {'ENGINE': 'django.db.backends.dummy'}}
 else:
     DATABASES = {
         'default': {
@@ -121,7 +119,8 @@ TIME_ZONE = 'Africa/Nairobi'
 USE_I18N = True
 USE_TZ = True
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_DIRS = [BASE_DIR / 'static'] if (BASE_DIR / 'static').exists() else []
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
@@ -138,3 +137,5 @@ if ON_VERCEL:
 
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
+SECURE_SSL_REDIRECT = not DEBUG
+SECURE_HSTS_SECONDS = 3600 if not DEBUG else 0
