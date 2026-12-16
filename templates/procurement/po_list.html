@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block title %}Purchase orders · Construction Manager{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h2 class="mb-0">Purchase orders</h2>{% if user.role == 'ADMIN' or user.role == 'PROC' %}<a class="btn btn-primary" href="{% url 'po_create' %}">New purchase order</a>{% endif %}</div>
+<div class="card shadow-sm"><div class="table-responsive"><table class="table table-striped align-middle mb-0"><thead><tr><th>PO number</th><th>Supplier</th><th>Project</th><th>Description</th><th>Amount</th><th>Status</th><th>Created</th></tr></thead><tbody>{% for po in pos %}<tr><td>{{ po.po_number }}</td><td>{{ po.supplier }}</td><td>{{ po.project }}</td><td>{{ po.description|truncatechars:60 }}</td><td>{{ po.amount }}</td><td>{{ po.get_status_display }}</td><td>{{ po.created_at|date:'Y-m-d' }}</td></tr>{% empty %}<tr><td class="text-center text-muted py-4" colspan="7">No purchase orders yet.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}
