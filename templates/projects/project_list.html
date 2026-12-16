@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Projects · Construction Manager{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="mb-0">Projects</h2>
+  {% if user.role == 'ADMIN' or user.role == 'PM' %}<a class="btn btn-primary" href="{% url 'project_create' %}">New project</a>{% endif %}
+</div>
+<div class="card shadow-sm"><div class="table-responsive"><table class="table table-striped align-middle mb-0">
+  <thead><tr><th>Name</th><th>Location</th><th>Dates</th><th>Budget</th><th>Manager</th><th>Status</th></tr></thead>
+  <tbody>{% for project in projects %}<tr><td><strong>{{ project.name }}</strong><div class="small text-muted">{{ project.description|truncatechars:70 }}</div></td><td>{{ project.location|default:'—' }}</td><td>{{ project.start_date }} – {{ project.end_date|default:'Open' }}</td><td>{{ project.budget }}</td><td>{{ project.manager|default:'—' }}</td><td>{{ project.get_status_display }}</td></tr>{% empty %}<tr><td class="text-center text-muted py-4" colspan="6">No projects yet.</td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% endblock %}
