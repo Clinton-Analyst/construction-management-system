@@ -114,13 +114,24 @@ files, and serves them from its CDN. `.python-version` selects Python 3.14.
    Opening the deployment URL should show **Construction Manager is deployed**
    with a message that its database is still pending. The app itself becomes
    available after the remaining steps.
-4. In the [Neon Console](https://console.neon.tech/), create a project and
-   database. In **Connect**, select the database and copy its password-based
-   **pooled** PostgreSQL URL (hostname contains `-pooler`) for Vercel. Also
-   copy the **direct** URL for one-time migration commands. Both URLs should
-   contain `sslmode=require`. Keep both private. This Django app expects a
-   normal password-based PostgreSQL URL, not token-based Marketplace auth.
-5. Create the schema and your administrator account in Neon. In PowerShell,
+4. If Neon says **"To create a new project, use the Neon Postgres integration
+   in Vercel"**, open the [Neon integration in the Vercel Marketplace](https://vercel.com/marketplace/neon)
+   while signed in to your own Vercel account. Click **Install**, choose
+   **Create New Neon Account**, choose your Vercel team, region and plan, then
+   create the database. This project uses Django's own authentication, so you
+   can turn off Neon's optional Auth service. Connect the new database to this
+   Vercel project for **Production**. Leave **Custom Prefix** blank so the
+   integration can add `DATABASE_URL` and `DATABASE_URL_UNPOOLED`. See the
+   [Neon Vercel-managed integration guide](https://neon.com/docs/guides/vercel-managed-integration).
+   If you already have a separate Neon-managed organization, you can instead
+   create the project there and add its connection URL to Vercel manually.
+5. In **Vercel > Storage > your Neon database**, click **Open in Neon**. In
+   Neon's **Connect** dialog, select the production branch and copy its
+   password-based **direct** PostgreSQL URL with Connection pooling off.
+   Turn pooling on and copy the **pooled** URL (hostname contains `-pooler`)
+   for the running app. Both URLs should include `sslmode=require`. Keep them
+   private; do not paste them into a chat or commit them.
+6. Create the schema and your administrator account in Neon. In PowerShell,
    from this folder, use the **direct** URL for these commands:
 
    ```powershell
@@ -132,20 +143,24 @@ files, and serves them from its CDN. `.python-version` selects Python 3.14.
 
    `manage.py` selects the local `.venv` automatically when present. If your
    `.env` contains `DATABASE_URL`, remove it too before returning to SQLite.
-6. In your **Vercel project > Settings > Environment Variables**, add the
-   pooled URL under the exact name `DATABASE_URL`, scoped to Production. Then
-   redeploy from **Deployments > ... > Redeploy** so the new variable reaches
-   the running app. The setup page will then be replaced by Django.
-7. Open your Vercel URL at `/accounts/login/`, sign in with the Neon superuser,
+7. In **Vercel project > Settings > Environment Variables**, add the
+   password-based pooled URL as `DJANGO_DATABASE_URL` for Production. This
+   takes priority over the integration's `DATABASE_URL`, including if that
+   URL is passwordless and intended for token-aware clients. Then redeploy
+   from **Deployments > ... > Redeploy**. The setup page will be replaced by
+   Django. If you used a separate Neon-managed project without the Vercel
+   integration, you can set `DATABASE_URL` directly instead.
+8. Open your Vercel URL at `/accounts/login/`, sign in with the Neon superuser,
    and confirm `/admin/` has its styles. If you use a custom domain, set
    `DJANGO_ALLOWED_HOSTS=.vercel.app,your-domain.example` in Vercel and
    redeploy. For schema changes later, run migrations with the direct Neon URL
    before redeploying the changed app. Use a separate Neon branch for Preview
    deployments if you enable them.
 
-The application uses PostgreSQL when `DATABASE_URL` is set; local development
-otherwise uses SQLite. A fresh Neon database has no local SQLite accounts or
-records. Vercel static output is not persistent user file storage.
+The application uses PostgreSQL when `DJANGO_DATABASE_URL` or `DATABASE_URL`
+is set; local development otherwise uses SQLite. A fresh Neon database has no
+local SQLite accounts or records. Vercel static output is not persistent user
+file storage.
 
 # 4. START PROJECTS AND APP
 django-admin startproject construct_manage
