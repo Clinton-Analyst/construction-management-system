@@ -1,9 +1,39 @@
 {% extends 'base.html' %}
 {% block title %}Tasks · Construction Manager{% endblock %}
+{% block topbar_title %}Tasks{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3"><h2 class="mb-0">Tasks</h2>{% if user.role == 'ADMIN' or user.role == 'PM' or user.role == 'SM' %}<a class="btn btn-primary" href="{% url 'task_create' %}">New task</a>{% endif %}</div>
-<div class="card shadow-sm"><div class="table-responsive"><table class="table table-striped align-middle mb-0">
-  <thead><tr><th>Task</th><th>Project</th><th>Assignee</th><th>Priority</th><th>Status</th><th>Due</th><th style="min-width:190px">Progress</th></tr></thead>
-  <tbody>{% for task in tasks %}<tr><td><strong>{{ task.title }}</strong><div class="small text-muted">{{ task.description|truncatechars:60 }}</div></td><td>{{ task.project }}</td><td>{{ task.assigned_to|default:'—' }}</td><td>{{ task.get_priority_display }}</td><td>{{ task.get_status_display }}</td><td>{{ task.due_date|default:'—' }}</td><td>{% if user.role == 'PM' or user.role == 'SM' %}<form class="d-flex gap-2" method="post" action="{% url 'task_progress' task.pk %}">{% csrf_token %}<input class="form-control form-control-sm" type="number" name="progress" min="0" max="100" value="{{ task.progress }}" aria-label="Progress percentage"><button class="btn btn-sm btn-outline-primary" type="submit">Update</button></form>{% else %}{{ task.progress }}%{% endif %}</td></tr>{% empty %}<tr><td class="text-center text-muted py-4" colspan="7">No tasks yet.</td></tr>{% endfor %}</tbody>
-</table></div></div>
+<div class="page-header">
+  <div><span class="page-eyebrow">WORKSPACE / TASKS</span><h1 class="page-title">Tasks</h1><p class="page-description">Follow assignments, priorities, due dates, and progress across your projects.</p></div>
+  {% if user.role == 'ADMIN' or user.role == 'PM' or user.role == 'SM' %}<div class="page-actions"><a class="btn btn-primary" href="{% url 'task_create' %}">+ New task</a></div>{% endif %}
+</div>
+<section class="data-card" aria-labelledby="task-table-title">
+  <div class="data-card-head"><div><h2 id="task-table-title">Task register</h2><p>Current work and its completion status</p></div><span class="data-count">{{ tasks|length }} total</span></div>
+  <div class="table-responsive"><table class="data-table">
+    <thead><tr><th scope="col">Task</th><th scope="col">Project</th><th scope="col">Assigned to</th><th scope="col">Priority</th><th scope="col">Status</th><th scope="col">Due date</th><th scope="col">Progress</th></tr></thead>
+    <tbody>{% for task in tasks %}
+      <tr>
+        <td><span class="cell-primary">{{ task.title }}</span>{% if task.description %}<span class="cell-secondary">{{ task.description|truncatechars:65 }}</span>{% endif %}</td>
+        <td>{{ task.project.name }}</td>
+        <td>{{ task.assigned_to|default:'Unassigned' }}</td>
+        <td><span class="status-badge {% if task.priority == 'HIGH' %}is-danger{% elif task.priority == 'MED' %}is-warning{% else %}is-info{% endif %}">{{ task.get_priority_display }}</span></td>
+        <td><span class="status-badge {% if task.status == 'DONE' %}is-success{% elif task.status == 'PROG' %}is-info{% endif %}">{{ task.get_status_display }}</span></td>
+        <td>{% if task.due_date %}{{ task.due_date|date:'d M Y' }}{% else %}—{% endif %}</td>
+        <td>
+          {% if user.role == 'PM' or user.role == 'SM' %}
+          <form class="progress-edit" method="post" action="{% url 'task_progress' task.pk %}">{% csrf_token %}
+            <label class="visually-hidden" for="progress-{{ task.pk }}">Progress percentage for {{ task.title }}</label>
+            <input class="form-control form-control-sm" id="progress-{{ task.pk }}" type="number" name="progress" min="0" max="100" value="{{ task.progress }}" aria-describedby="progress-unit-{{ task.pk }}">
+            <span id="progress-unit-{{ task.pk }}">%</span>
+            <button class="btn btn-sm btn-outline-primary" type="submit">Save</button>
+          </form>
+          {% else %}
+          <div class="progress-readout"><span class="cell-mono">{{ task.progress }}%</span><div class="progress-track" role="progressbar" aria-label="Progress for {{ task.title }}" aria-valuenow="{{ task.progress }}" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill" style="width: {{ task.progress }}%"></div></div></div>
+          {% endif %}
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="7"><div class="empty-state"><span class="empty-state-mark">T</span><strong>No tasks yet</strong><p>Tasks will appear here when work is assigned to projects.</p>{% if user.role == 'ADMIN' or user.role == 'PM' or user.role == 'SM' %}<a class="btn btn-primary btn-sm mt-3" href="{% url 'task_create' %}">Create task</a>{% endif %}</div></td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+</section>
 {% endblock %}

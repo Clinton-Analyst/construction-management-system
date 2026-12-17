@@ -1,12 +1,27 @@
 {% extends 'base.html' %}
 {% block title %}Projects · Construction Manager{% endblock %}
+{% block topbar_title %}Projects{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h2 class="mb-0">Projects</h2>
-  {% if user.role == 'ADMIN' or user.role == 'PM' %}<a class="btn btn-primary" href="{% url 'project_create' %}">New project</a>{% endif %}
+<div class="page-header">
+  <div><span class="page-eyebrow">WORKSPACE / PROJECTS</span><h1 class="page-title">Projects</h1><p class="page-description">See each project's location, timeline, budget, and current stage.</p></div>
+  {% if user.role == 'ADMIN' or user.role == 'PM' %}<div class="page-actions"><a class="btn btn-primary" href="{% url 'project_create' %}">+ New project</a></div>{% endif %}
 </div>
-<div class="card shadow-sm"><div class="table-responsive"><table class="table table-striped align-middle mb-0">
-  <thead><tr><th>Name</th><th>Location</th><th>Dates</th><th>Budget</th><th>Manager</th><th>Status</th></tr></thead>
-  <tbody>{% for project in projects %}<tr><td><strong>{{ project.name }}</strong><div class="small text-muted">{{ project.description|truncatechars:70 }}</div></td><td>{{ project.location|default:'—' }}</td><td>{{ project.start_date }} – {{ project.end_date|default:'Open' }}</td><td>{{ project.budget }}</td><td>{{ project.manager|default:'—' }}</td><td>{{ project.get_status_display }}</td></tr>{% empty %}<tr><td class="text-center text-muted py-4" colspan="6">No projects yet.</td></tr>{% endfor %}</tbody>
-</table></div></div>
+<section class="data-card" aria-labelledby="project-table-title">
+  <div class="data-card-head"><div><h2 id="project-table-title">Project register</h2><p>All projects in this workspace</p></div><span class="data-count">{{ projects|length }} total</span></div>
+  <div class="table-responsive"><table class="data-table">
+    <thead><tr><th scope="col">Project</th><th scope="col">Location</th><th scope="col">Timeline</th><th scope="col">Budget</th><th scope="col">Manager</th><th scope="col">Status</th></tr></thead>
+    <tbody>{% for project in projects %}
+      <tr>
+        <td><span class="cell-primary">{{ project.name }}</span>{% if project.description %}<span class="cell-secondary">{{ project.description|truncatechars:75 }}</span>{% endif %}</td>
+        <td>{{ project.location|default:'—' }}</td>
+        <td><span class="cell-primary">{{ project.start_date|date:'d M Y' }}</span><span class="cell-secondary">to {% if project.end_date %}{{ project.end_date|date:'d M Y' }}{% else %}open end{% endif %}</span></td>
+        <td class="cell-mono">{{ project.budget|floatformat:2 }}</td>
+        <td>{{ project.manager|default:'Unassigned' }}</td>
+        <td><span class="status-badge {% if project.status == 'ACTIVE' or project.status == 'DONE' %}is-success{% elif project.status == 'HOLD' %}is-warning{% else %}is-info{% endif %}">{{ project.get_status_display }}</span></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6"><div class="empty-state"><span class="empty-state-mark">P</span><strong>No projects yet</strong><p>Create the first project to start tracking work in one place.</p>{% if user.role == 'ADMIN' or user.role == 'PM' %}<a class="btn btn-primary btn-sm mt-3" href="{% url 'project_create' %}">Create project</a>{% endif %}</div></td></tr>
+    {% endfor %}</tbody>
+  </table></div>
+</section>
 {% endblock %}
