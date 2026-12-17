@@ -1,47 +1,89 @@
+{% load static %}
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172c2b">
   <title>{% block title %}Construction Manager{% endblock %}</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="{% static 'css/app.css' %}" rel="stylesheet">
 </head>
-<body class="bg-light">
-  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-    <div class="container">
-      <a class="navbar-brand" href="{% url 'dashboard' %}">Construction Manager</a>
-      {% if user.is_authenticated %}
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-label="Toggle navigation">
-          <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="mainNav">
-          <ul class="navbar-nav me-auto">
-            <li class="nav-item"><a class="nav-link" href="{% url 'dashboard' %}">Dashboard</a></li>
-            {% if user.role == 'ADMIN' %}<li class="nav-item"><a class="nav-link" href="{% url 'user_list' %}">Users</a></li>{% endif %}
-            {% if user.role == 'ADMIN' or user.role == 'PM' or user.role == 'INT' %}<li class="nav-item"><a class="nav-link" href="{% url 'project_list' %}">Projects</a></li>{% endif %}
-            {% if user.role == 'ADMIN' or user.role == 'PM' or user.role == 'SM' or user.role == 'CW' %}<li class="nav-item"><a class="nav-link" href="{% url 'task_list' %}">Tasks</a></li>{% endif %}
-            {% if user.role == 'ADMIN' or user.role == 'SK' or user.role == 'SM' %}<li class="nav-item"><a class="nav-link" href="{% url 'material_list' %}">Inventory</a></li>{% endif %}
-            {% if user.role == 'ADMIN' or user.role == 'PROC' or user.role == 'PM' or user.role == 'ACC' %}<li class="nav-item"><a class="nav-link" href="{% url 'po_list' %}">Procurement</a></li>{% endif %}
-            {% if user.role == 'ADMIN' or user.role == 'ACC' or user.role == 'PM' %}<li class="nav-item"><a class="nav-link" href="{% url 'invoice_list' %}">Finance</a></li>{% endif %}
-            {% if user.role == 'ADMIN' or user.role == 'CW' or user.role == 'PM' or user.role == 'SM' %}<li class="nav-item"><a class="nav-link" href="{% url 'inspection_list' %}">Reports</a></li>{% endif %}
-          </ul>
-          <span class="navbar-text me-3">{{ user.username }} · {{ user.get_role_display }}</span>
-          <form method="post" action="{% url 'logout' %}">
-            {% csrf_token %}
-            <button class="btn btn-outline-light btn-sm" type="submit">Sign out</button>
-          </form>
+<body class="{% if user.is_authenticated %}app-authenticated{% else %}app-guest{% endif %}">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  {% if user.is_authenticated %}
+  <div class="app-shell">
+    <aside class="app-sidebar" id="appSidebar" aria-label="Primary navigation">
+      <div class="sidebar-mobile-head">
+        <span>Navigation</span>
+        <button type="button" class="sidebar-close" data-sidebar-close aria-label="Close navigation">&times;</button>
+      </div>
+      <div class="sidebar-body">
+        <div class="sidebar-inner">
+          <a class="sidebar-brand" href="{% url 'dashboard' %}" aria-label="Construction Manager home">
+            <span class="brand-mark" aria-hidden="true">CM<span></span></span>
+            <span class="brand-copy"><strong>CONSTRUCT</strong><small>MANAGEMENT SYSTEM</small></span>
+          </a>
+          <div class="sidebar-section-label">WORKSPACE</div>
+          <nav class="sidebar-nav" aria-label="Workspace navigation">
+            <a class="sidebar-link {% if request.resolver_match.url_name == 'dashboard' %}is-active{% endif %}" href="{% url 'dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}><span class="nav-index" aria-hidden="true">01</span><span>Overview</span></a>
+            {% if user.role == 'ADMIN' or user.role == 'PM' or user.role == 'INT' %}
+            <a class="sidebar-link {% if request.resolver_match.url_name == 'project_list' or request.resolver_match.url_name == 'project_create' %}is-active{% endif %}" href="{% url 'project_list' %}" {% if request.resolver_match.url_name == 'project_list' or request.resolver_match.url_name == 'project_create' %}aria-current="page"{% endif %}><span class="nav-index" aria-hidden="true">02</span><span>Projects</span></a>
+            {% endif %}
+            {% if user.role == 'ADMIN' or user.role == 'PM' or user.role == 'SM' or user.role == 'CW' %}
+            <a class="sidebar-link {% if request.resolver_match.url_name == 'task_list' or request.resolver_match.url_name == 'task_create' %}is-active{% endif %}" href="{% url 'task_list' %}" {% if request.resolver_match.url_name == 'task_list' or request.resolver_match.url_name == 'task_create' %}aria-current="page"{% endif %}><span class="nav-index" aria-hidden="true">03</span><span>Tasks</span></a>
+            {% endif %}
+          </nav>
+          <div class="sidebar-section-label">OPERATIONS</div>
+          <nav class="sidebar-nav" aria-label="Operations navigation">
+            {% if user.role == 'ADMIN' or user.role == 'SK' or user.role == 'SM' %}
+            <a class="sidebar-link {% if request.resolver_match.url_name == 'material_list' or request.resolver_match.url_name == 'material_create' or request.resolver_match.url_name == 'record_transaction' %}is-active{% endif %}" href="{% url 'material_list' %}" {% if request.resolver_match.url_name == 'material_list' or request.resolver_match.url_name == 'material_create' or request.resolver_match.url_name == 'record_transaction' %}aria-current="page"{% endif %}><span class="nav-index" aria-hidden="true">04</span><span>Inventory</span></a>
+            {% endif %}
+            {% if user.role == 'ADMIN' or user.role == 'PROC' or user.role == 'PM' or user.role == 'ACC' %}
+            <a class="sidebar-link {% if request.resolver_match.url_name == 'po_list' or request.resolver_match.url_name == 'po_create' %}is-active{% endif %}" href="{% url 'po_list' %}" {% if request.resolver_match.url_name == 'po_list' or request.resolver_match.url_name == 'po_create' %}aria-current="page"{% endif %}><span class="nav-index" aria-hidden="true">05</span><span>Procurement</span></a>
+            {% endif %}
+            {% if user.role == 'ADMIN' or user.role == 'ACC' or user.role == 'PM' %}
+            <a class="sidebar-link {% if request.resolver_match.url_name == 'invoice_list' or request.resolver_match.url_name == 'invoice_create' %}is-active{% endif %}" href="{% url 'invoice_list' %}" {% if request.resolver_match.url_name == 'invoice_list' or request.resolver_match.url_name == 'invoice_create' %}aria-current="page"{% endif %}><span class="nav-index" aria-hidden="true">06</span><span>Finance</span></a>
+            {% endif %}
+            {% if user.role == 'ADMIN' or user.role == 'CW' or user.role == 'PM' or user.role == 'SM' %}
+            <a class="sidebar-link {% if request.resolver_match.url_name == 'inspection_list' or request.resolver_match.url_name == 'inspection_create' %}is-active{% endif %}" href="{% url 'inspection_list' %}" {% if request.resolver_match.url_name == 'inspection_list' or request.resolver_match.url_name == 'inspection_create' %}aria-current="page"{% endif %}><span class="nav-index" aria-hidden="true">07</span><span>Inspections</span></a>
+            {% endif %}
+          </nav>
+          {% if user.role == 'ADMIN' %}
+          <div class="sidebar-section-label">ADMINISTRATION</div>
+          <nav class="sidebar-nav" aria-label="Administration navigation">
+            <a class="sidebar-link {% if request.resolver_match.url_name == 'user_list' or request.resolver_match.url_name == 'user_create' %}is-active{% endif %}" href="{% url 'user_list' %}" {% if request.resolver_match.url_name == 'user_list' or request.resolver_match.url_name == 'user_create' %}aria-current="page"{% endif %}><span class="nav-index" aria-hidden="true">08</span><span>Team members</span></a>
+          </nav>
+          {% endif %}
+          <div class="sidebar-note"><span class="sidebar-note-line" aria-hidden="true"></span><div><strong>Built for the field</strong><small>One place for every project.</small></div></div>
         </div>
-      {% endif %}
+      </div>
+    </aside>
+    <button class="sidebar-backdrop" type="button" data-sidebar-close aria-label="Close navigation" hidden></button>
+    <div class="app-content">
+      <header class="app-topbar">
+        <div class="topbar-start">
+          <button class="sidebar-toggle" type="button" data-sidebar-open aria-controls="appSidebar" aria-expanded="false" aria-label="Open navigation"><span></span><span></span><span></span></button>
+          <div class="topbar-context"><small>CONSTRUCTION MANAGER</small><strong>{% block topbar_title %}Workspace{% endblock %}</strong></div>
+        </div>
+        <div class="topbar-end">
+          <span class="topbar-role d-none d-sm-inline">{{ user.get_role_display }}</span>
+          <span class="user-avatar" aria-hidden="true">{{ user.username|slice:':1'|upper }}</span>
+          <span class="topbar-username d-none d-md-inline">{{ user.get_full_name|default:user.username }}</span>
+          <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="signout-button" type="submit">Sign out</button></form>
+        </div>
+      </header>
+  {% endif %}
+      <main class="{% if user.is_authenticated %}app-main{% else %}guest-main{% endif %}" id="main-content">
+        {% for message in messages %}
+          <div class="alert app-alert {% if 'error' in message.tags %}alert-danger{% else %}alert-{{ message.tags|default:'info' }}{% endif %}" role="alert">{{ message }}</div>
+        {% endfor %}
+        {% block content %}{% endblock %}
+      </main>
+  {% if user.is_authenticated %}
     </div>
-  </nav>
-
-  <main class="container py-4">
-    {% for message in messages %}
-      <div class="alert alert-{{ message.tags|default:'info' }}" role="alert">{{ message }}</div>
-    {% endfor %}
-    {% block content %}{% endblock %}
-  </main>
-
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  </div>
+  {% endif %}
+  <script src="{% static 'js/app.js' %}" defer></script>
 </body>
 </html>

@@ -1,17 +1,29 @@
 {% extends 'base.html' %}
 {% load crispy_forms_tags %}
+{% block title %}Sign in | Construction Manager{% endblock %}
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-md-4">
-    <div class="card shadow mt-5">
-      <div class="card-body">
-        <h4 class="text-center">Login</h4>
-        <form method="post">{% csrf_token %}
-          {{ form|crispy }}
-          <button class="btn btn-primary w-100">Sign In</button>
-        </form>
-      </div>
+<div class="login-shell">
+  <section class="login-story" aria-label="Construction Manager">
+    <div class="login-story-brand"><span class="brand-mark" aria-hidden="true">CM<span></span></span><span>CONSTRUCT</span></div>
+    <div class="login-story-main">
+      <span class="login-story-kicker">YOUR OPERATIONS, IN ONE PLACE</span>
+      <h1>Build with<br>clarity.</h1>
+      <p>Keep your projects, people, materials and finances moving together from the office to the field.</p>
     </div>
-  </div>
+    <div class="login-story-footer"><span aria-hidden="true"></span> CONSTRUCTION MANAGEMENT SYSTEM</div>
+  </section>
+  <section class="login-form-side" aria-labelledby="login-title">
+    <div class="login-card">
+      <span class="page-eyebrow">WELCOME BACK</span>
+      <h2 id="login-title">Sign in to your workspace</h2>
+      <p class="lead-copy">Enter your account details to continue managing your projects.</p>
+      <form method="post">
+        {% csrf_token %}
+        {{ form|crispy }}
+        <button class="btn btn-primary" type="submit">Sign in</button>
+      </form>
+      <p class="login-footnote">Access is managed by your organisation administrator.</p>
+    </div>
+  </section>
 </div>
 {% endblock %}
