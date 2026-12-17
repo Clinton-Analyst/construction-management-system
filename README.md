@@ -84,6 +84,22 @@ Local development uses SQLite by default. To use PostgreSQL locally, set
 `DATABASE_URL` to your database connection URL before running migrations.
 
 # 3. VERCEL DEPLOYMENT
+The current Vercel project is connected to
+`JAPHES/construction-management-system`. The shared development repository is
+`Clinton-Analyst/construction-management-system`. Their `main` branches were
+synchronized when this guidance was written. A push to the shared repository
+alone does not update the Vercel-connected repository. The project owner must
+keep both branches synchronized until Vercel is connected to one shared source
+repository.
+
+For team-wide automatic deployments from a private repository, use a Vercel Pro
+team with each commit author connected to GitHub and added to the Vercel team.
+The current Hobby project can block deployments authored by other contributors.
+The Vercel project must be connected to the repository receiving the team's
+commits, with Production tracking `main`. Because the shared repository belongs
+to a personal GitHub account, its owner must connect it to Vercel; a GitHub
+collaborator cannot create that connection.
+
 This repository has no Vercel account or project ID. Its old `vercel.json`
 route was removed. Vercel detects Django from `manage.py`, collects static
 files, and serves them from its CDN. `.python-version` selects Python 3.14.
@@ -146,10 +162,12 @@ files, and serves them from its CDN. `.python-version` selects Python 3.14.
 7. In **Vercel project > Settings > Environment Variables**, add the
    password-based pooled URL as `DJANGO_DATABASE_URL` for Production. This
    takes priority over the integration's `DATABASE_URL`, including if that
-   URL is passwordless and intended for token-aware clients. Then redeploy
-   from **Deployments > ... > Redeploy**. The setup page will be replaced by
-   Django. If you used a separate Neon-managed project without the Vercel
-   integration, you can set `DATABASE_URL` directly instead.
+   URL is passwordless and intended for token-aware clients. Then create a
+   deployment from the latest `main` branch under **Deployments > Create
+   Deployment**. Redeploying an old deployment rebuilds its old commit. The
+   setup page will then be replaced by Django. If you used a separate
+   Neon-managed project without the Vercel integration, you can set
+   `DATABASE_URL` directly instead.
 8. Open your Vercel URL at `/accounts/login/`, sign in with the Neon superuser,
    and confirm `/admin/` has its styles. If you use a custom domain, set
    `DJANGO_ALLOWED_HOSTS=.vercel.app,your-domain.example` in Vercel and
