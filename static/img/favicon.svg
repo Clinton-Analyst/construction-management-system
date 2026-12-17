@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Construction Manager">
+  <rect width="64" height="64" rx="14" fill="#172c2b"/>
+  <path d="M16 47V24h14v23M30 47V16h18v31M14 47h35" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="42" y="10" width="9" height="9" rx="2" fill="#d87943"/>
+</svg>
