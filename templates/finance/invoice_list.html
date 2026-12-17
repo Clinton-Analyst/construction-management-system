@@ -1,6 +1,18 @@
 {% extends 'base.html' %}
 {% block title %}Invoices · Construction Manager{% endblock %}
+{% block topbar_title %}Finance{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3"><h2 class="mb-0">Invoices</h2>{% if user.role == 'ADMIN' or user.role == 'ACC' %}<a class="btn btn-primary" href="{% url 'invoice_create' %}">New invoice</a>{% endif %}</div>
-<div class="card shadow-sm"><div class="table-responsive"><table class="table table-striped align-middle mb-0"><thead><tr><th>Invoice</th><th>Project</th><th>Vendor</th><th>Amount</th><th>Due date</th><th>Status</th></tr></thead><tbody>{% for invoice in invoices %}<tr><td>{{ invoice.invoice_number }}</td><td>{{ invoice.project }}</td><td>{{ invoice.vendor }}</td><td>{{ invoice.amount }}</td><td>{{ invoice.due_date }}</td><td>{{ invoice.get_status_display }}</td></tr>{% empty %}<tr><td class="text-center text-muted py-4" colspan="6">No invoices yet.</td></tr>{% endfor %}</tbody></table></div></div>
+<div class="page-header">
+  <div><span class="page-eyebrow">OPERATIONS / FINANCE</span><h1 class="page-title">Invoices</h1><p class="page-description">Review vendor charges, payment status, and upcoming due dates.</p></div>
+  {% if user.role == 'ADMIN' or user.role == 'ACC' %}<div class="page-actions"><a class="btn btn-primary" href="{% url 'invoice_create' %}">+ New invoice</a></div>{% endif %}
+</div>
+<section class="data-card" aria-labelledby="invoices-title">
+  <div class="data-card-head"><div><h2 id="invoices-title">Invoice register</h2><p>Financial records for your projects</p></div><span class="data-count">{{ invoices|length }} invoice{{ invoices|length|pluralize }}</span></div>
+  <div class="table-responsive"><table class="data-table">
+    <thead><tr><th scope="col">Invoice</th><th scope="col">Project</th><th scope="col">Vendor</th><th scope="col">Amount</th><th scope="col">Due date</th><th scope="col">Status</th></tr></thead>
+    <tbody>{% for invoice in invoices %}
+      <tr><td><span class="cell-primary">{{ invoice.invoice_number }}</span></td><td>{{ invoice.project.name }}</td><td>{{ invoice.vendor }}</td><td class="cell-mono">{{ invoice.amount|floatformat:2 }}</td><td>{{ invoice.due_date|date:'d M Y' }}</td><td><span class="status-badge {% if invoice.status == 'PAID' %}is-success{% elif invoice.status == 'OVER' %}is-danger{% else %}is-warning{% endif %}">{{ invoice.get_status_display }}</span></td></tr>
+    {% empty %}<tr><td colspan="6"><div class="empty-state"><span class="empty-state-mark">F</span><strong>No invoices yet</strong><p>Recorded invoices will appear here for review.</p>{% if user.role == 'ADMIN' or user.role == 'ACC' %}<a class="btn btn-primary btn-sm mt-3" href="{% url 'invoice_create' %}">Record invoice</a>{% endif %}</div></td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
 {% endblock %}

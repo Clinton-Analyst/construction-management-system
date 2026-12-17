@@ -1,6 +1,18 @@
 {% extends 'base.html' %}
 {% block title %}Inspections · Construction Manager{% endblock %}
+{% block topbar_title %}Inspections{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3"><h2 class="mb-0">Inspections</h2>{% if user.role == 'ADMIN' or user.role == 'CW' %}<a class="btn btn-primary" href="{% url 'inspection_create' %}">New inspection</a>{% endif %}</div>
-<div class="card shadow-sm"><div class="table-responsive"><table class="table table-striped align-middle mb-0"><thead><tr><th>Title</th><th>Project</th><th>Result</th><th>Inspector</th><th>Date</th><th>Description</th></tr></thead><tbody>{% for inspection in inspections %}<tr><td>{{ inspection.title }}</td><td>{{ inspection.project }}</td><td>{{ inspection.get_result_display }}</td><td>{{ inspection.inspector|default:'—' }}</td><td>{{ inspection.date }}</td><td>{{ inspection.description|truncatechars:70 }}</td></tr>{% empty %}<tr><td class="text-center text-muted py-4" colspan="6">No inspections yet.</td></tr>{% endfor %}</tbody></table></div></div>
+<div class="page-header">
+  <div><span class="page-eyebrow">OPERATIONS / INSPECTIONS</span><h1 class="page-title">Inspections</h1><p class="page-description">See site findings, outcomes, and who recorded each inspection.</p></div>
+  {% if user.role == 'ADMIN' or user.role == 'CW' %}<div class="page-actions"><a class="btn btn-primary" href="{% url 'inspection_create' %}">+ New inspection</a></div>{% endif %}
+</div>
+<section class="data-card" aria-labelledby="inspections-title">
+  <div class="data-card-head"><div><h2 id="inspections-title">Inspection log</h2><p>Recorded site checks and their results</p></div><span class="data-count">{{ inspections|length }} inspection{{ inspections|length|pluralize }}</span></div>
+  <div class="table-responsive"><table class="data-table">
+    <thead><tr><th scope="col">Inspection</th><th scope="col">Project</th><th scope="col">Result</th><th scope="col">Inspector</th><th scope="col">Date</th></tr></thead>
+    <tbody>{% for inspection in inspections %}
+      <tr><td><span class="cell-primary">{{ inspection.title }}</span><span class="cell-secondary">{{ inspection.description|truncatechars:70 }}</span></td><td>{{ inspection.project.name }}</td><td><span class="status-badge {% if inspection.result == 'PASS' %}is-success{% elif inspection.result == 'FAIL' %}is-danger{% else %}is-warning{% endif %}">{{ inspection.get_result_display }}</span></td><td>{{ inspection.inspector|default:'Unassigned' }}</td><td>{{ inspection.date|date:'d M Y' }}</td></tr>
+    {% empty %}<tr><td colspan="5"><div class="empty-state"><span class="empty-state-mark">I</span><strong>No inspections yet</strong><p>Site inspection results will appear here once recorded.</p>{% if user.role == 'ADMIN' or user.role == 'CW' %}<a class="btn btn-primary btn-sm mt-3" href="{% url 'inspection_create' %}">Record inspection</a>{% endif %}</div></td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
 {% endblock %}

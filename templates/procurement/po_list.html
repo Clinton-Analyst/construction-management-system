@@ -1,6 +1,18 @@
 {% extends 'base.html' %}
 {% block title %}Purchase orders · Construction Manager{% endblock %}
+{% block topbar_title %}Procurement{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3"><h2 class="mb-0">Purchase orders</h2>{% if user.role == 'ADMIN' or user.role == 'PROC' %}<a class="btn btn-primary" href="{% url 'po_create' %}">New purchase order</a>{% endif %}</div>
-<div class="card shadow-sm"><div class="table-responsive"><table class="table table-striped align-middle mb-0"><thead><tr><th>PO number</th><th>Supplier</th><th>Project</th><th>Description</th><th>Amount</th><th>Status</th><th>Created</th></tr></thead><tbody>{% for po in pos %}<tr><td>{{ po.po_number }}</td><td>{{ po.supplier }}</td><td>{{ po.project }}</td><td>{{ po.description|truncatechars:60 }}</td><td>{{ po.amount }}</td><td>{{ po.get_status_display }}</td><td>{{ po.created_at|date:'Y-m-d' }}</td></tr>{% empty %}<tr><td class="text-center text-muted py-4" colspan="7">No purchase orders yet.</td></tr>{% endfor %}</tbody></table></div></div>
+<div class="page-header">
+  <div><span class="page-eyebrow">OPERATIONS / PROCUREMENT</span><h1 class="page-title">Purchase orders</h1><p class="page-description">Keep supplier commitments, project costs, and order status in view.</p></div>
+  {% if user.role == 'ADMIN' or user.role == 'PROC' %}<div class="page-actions"><a class="btn btn-primary" href="{% url 'po_create' %}">+ New order</a></div>{% endif %}
+</div>
+<section class="data-card" aria-labelledby="orders-title">
+  <div class="data-card-head"><div><h2 id="orders-title">Order register</h2><p>All purchase orders across projects</p></div><span class="data-count">{{ pos|length }} order{{ pos|length|pluralize }}</span></div>
+  <div class="table-responsive"><table class="data-table">
+    <thead><tr><th scope="col">Order</th><th scope="col">Supplier</th><th scope="col">Project</th><th scope="col">Amount</th><th scope="col">Status</th><th scope="col">Created</th></tr></thead>
+    <tbody>{% for po in pos %}
+      <tr><td><span class="cell-primary">{{ po.po_number }}</span><span class="cell-secondary">{{ po.description|truncatechars:65 }}</span></td><td>{{ po.supplier.name }}</td><td>{{ po.project.name }}</td><td class="cell-mono">{{ po.amount|floatformat:2 }}</td><td><span class="status-badge {% if po.status == 'RECV' %}is-success{% elif po.status == 'CANC' %}is-danger{% elif po.status == 'SENT' %}is-info{% else %}is-warning{% endif %}">{{ po.get_status_display }}</span></td><td>{{ po.created_at|date:'d M Y' }}</td></tr>
+    {% empty %}<tr><td colspan="6"><div class="empty-state"><span class="empty-state-mark">O</span><strong>No purchase orders yet</strong><p>Orders will appear here once they are created.</p>{% if user.role == 'ADMIN' or user.role == 'PROC' %}<a class="btn btn-primary btn-sm mt-3" href="{% url 'po_create' %}">Create order</a>{% endif %}</div></td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
 {% endblock %}

@@ -1,6 +1,18 @@
 {% extends 'base.html' %}
 {% block title %}Inventory · Construction Manager{% endblock %}
+{% block topbar_title %}Inventory{% endblock %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3"><h2 class="mb-0">Inventory</h2><div>{% if user.role == 'ADMIN' or user.role == 'SK' %}<a class="btn btn-outline-primary" href="{% url 'record_transaction' %}">Record transaction</a> <a class="btn btn-primary" href="{% url 'material_create' %}">New material</a>{% endif %}</div></div>
-<div class="card shadow-sm"><div class="table-responsive"><table class="table table-striped align-middle mb-0"><thead><tr><th>Material</th><th>Unit</th><th>Current stock</th><th>Reorder level</th></tr></thead><tbody>{% for material in materials %}<tr><td>{{ material.name }}</td><td>{{ material.unit }}</td><td>{{ material.current_stock }}</td><td>{{ material.reorder_level }}</td></tr>{% empty %}<tr><td class="text-center text-muted py-4" colspan="4">No materials yet.</td></tr>{% endfor %}</tbody></table></div></div>
+<div class="page-header">
+  <div><span class="page-eyebrow">OPERATIONS / INVENTORY</span><h1 class="page-title">Inventory</h1><p class="page-description">Monitor material quantities and spot items that need replenishment.</p></div>
+  {% if user.role == 'ADMIN' or user.role == 'SK' %}<div class="page-actions"><a class="btn btn-subtle" href="{% url 'record_transaction' %}">Record transaction</a><a class="btn btn-primary" href="{% url 'material_create' %}">+ New material</a></div>{% endif %}
+</div>
+<section class="data-card" aria-labelledby="materials-title">
+  <div class="data-card-head"><div><h2 id="materials-title">Material register</h2><p>Stock levels update as transactions are recorded</p></div><span class="data-count">{{ materials|length }} material{{ materials|length|pluralize }}</span></div>
+  <div class="table-responsive"><table class="data-table">
+    <thead><tr><th scope="col">Material</th><th scope="col">Unit</th><th scope="col">Available stock</th><th scope="col">Reorder level</th><th scope="col">Stock status</th></tr></thead>
+    <tbody>{% for material in materials %}
+      <tr><td><span class="cell-primary">{{ material.name }}</span></td><td>{{ material.unit }}</td><td class="cell-mono">{{ material.current_stock }}</td><td class="cell-mono">{{ material.reorder_level }}</td><td><span class="status-badge {% if material.current_stock <= 0 %}is-danger{% elif material.current_stock <= material.reorder_level %}is-warning{% else %}is-success{% endif %}">{% if material.current_stock <= 0 %}Out of stock{% elif material.current_stock <= material.reorder_level %}Reorder soon{% else %}In stock{% endif %}</span></td></tr>
+    {% empty %}<tr><td colspan="5"><div class="empty-state"><span class="empty-state-mark">M</span><strong>No materials yet</strong><p>Add your first material to start tracking stock levels.</p>{% if user.role == 'ADMIN' or user.role == 'SK' %}<a class="btn btn-primary btn-sm mt-3" href="{% url 'material_create' %}">Add material</a>{% endif %}</div></td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
 {% endblock %}
