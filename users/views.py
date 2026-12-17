@@ -19,21 +19,64 @@ def dashboard(request):
             'users': CustomUser.objects.count(),
             'projects': Project.objects.count(),
             'tasks': Task.objects.count(),
+            'recent_projects': Project.objects.select_related('manager').order_by('-pk')[:5],
         })
     elif role == CustomUser.Roles.PROJECT_MANAGER:
-        context['projects'] = Project.objects.filter(manager=request.user)
+        projects = Project.objects.filter(manager=request.user)
+        context.update({
+            'projects': projects.order_by('-pk')[:5],
+            'total': projects.count(),
+            'active': projects.filter(status='ACTIVE').count(),
+            'completed': projects.filter(status='DONE').count(),
+        })
     elif role == CustomUser.Roles.SITE_MANAGER:
-        context['tasks'] = Task.objects.filter(assigned_to=request.user)
+        tasks = Task.objects.filter(assigned_to=request.user)
+        context.update({
+            'tasks': tasks.select_related('project').order_by('due_date', '-pk')[:5],
+            'total': tasks.count(),
+            'active': tasks.filter(status='PROG').count(),
+            'completed': tasks.filter(status='DONE').count(),
+        })
     elif role == CustomUser.Roles.CLERK:
-        context['inspections'] = Inspection.objects.filter(inspector=request.user)
+        inspections = Inspection.objects.filter(inspector=request.user)
+        context.update({
+            'inspections': inspections.select_related('project').order_by('-date', '-pk')[:5],
+            'total': inspections.count(),
+            'active': inspections.filter(result='WARN').count(),
+            'completed': inspections.filter(result='PASS').count(),
+        })
     elif role == CustomUser.Roles.STOREKEEPER:
-        context['materials'] = Material.objects.all()
+        materials = Material.objects.all()
+        context.update({
+            'materials': materials.order_by('name')[:5],
+            'total': materials.count(),
+            'active': materials.filter(current_stock__lte=0).count(),
+            'completed': materials.filter(current_stock__gt=0).count(),
+        })
     elif role == CustomUser.Roles.ACCOUNTANT:
-        context['invoices'] = Invoice.objects.all()
+        invoices = Invoice.objects.all()
+        context.update({
+            'invoices': invoices.select_related('project').order_by('due_date')[:5],
+            'total': invoices.count(),
+            'active': invoices.filter(status='PEND').count(),
+            'completed': invoices.filter(status='OVER').count(),
+        })
     elif role == CustomUser.Roles.PROCUREMENT:
-        context['pos'] = PurchaseOrder.objects.all()
+        pos = PurchaseOrder.objects.all()
+        context.update({
+            'pos': pos.select_related('supplier', 'project').order_by('-created_at')[:5],
+            'total': pos.count(),
+            'active': pos.filter(status='DRAFT').count(),
+            'completed': pos.filter(status='RECV').count(),
+        })
     elif role == CustomUser.Roles.INTERN:
-        context['projects'] = Project.objects.all()[:5]
+        projects = Project.objects.all()
+        context.update({
+            'projects': projects.order_by('-pk')[:5],
+            'total': projects.count(),
+            'active': projects.filter(status='ACTIVE').count(),
+            'completed': projects.filter(status='DONE').count(),
+        })
     return render(request, 'dashboard.html', context)
 
 @login_required

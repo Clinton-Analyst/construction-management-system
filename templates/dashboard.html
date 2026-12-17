@@ -1,39 +1,98 @@
 {% extends 'base.html' %}
+{% block title %}Overview · Construction Manager{% endblock %}
+{% block topbar_title %}Overview{% endblock %}
 {% block content %}
-<h2>Welcome, {{ user.first_name|default:user.username }} </h2>
-<p class="text-muted">Role: <strong>{{ user.get_role_display }}</strong></p>
-<hr>
-{% if role == 'ADMIN' %}
-  <div class="row">
-    <div class="col-md-4"><div class="card p-3"><h5>Users</h5><h2>{{ users }}</h2></div></div>
-    <div class="col-md-4"><div class="card p-3"><h5>Projects</h5><h2>{{ projects }}</h2></div></div>
-    <div class="col-md-4"><div class="card p-3"><h5>Tasks</h5><h2>{{ tasks }}</h2></div></div>
+<section class="welcome-panel" aria-labelledby="welcome-title">
+  <div>
+    <span class="page-eyebrow">YOUR WORKSPACE</span>
+    <h1 id="welcome-title">Welcome back, {{ user.first_name|default:user.username }}.</h1>
+    <p>Keep track of the work that matters today, from project planning to activity on site.</p>
   </div>
-{% elif role == 'PM' %}
-  <h4>Your Projects</h4>
-  <ul class="list-group">{% for p in projects %}<li class="list-group-item">{{ p.name }} — {{ p.get_status_display }}</li>{% empty %}<li class="list-group-item">No projects yet.</li>{% endfor %}</ul>
-  <a href="{% url 'project_create' %}" class="btn btn-primary mt-3">+ New Project</a>
-{% elif role == 'SM' %}
-  <h4>Your Tasks</h4>
-  <ul class="list-group">{% for t in tasks %}<li class="list-group-item">{{ t.title }} — {{ t.progress }}%</li>{% empty %}<li class="list-group-item">No tasks assigned.</li>{% endfor %}</ul>
-{% elif role == 'CW' %}
-  <h4>Your Inspections</h4>
-  <a href="{% url 'inspection_create' %}" class="btn btn-primary mb-2">+ New Inspection</a>
-  <ul class="list-group">{% for i in inspections %}<li class="list-group-item">{{ i.title }} — {{ i.get_result_display }}</li>{% empty %}<li class="list-group-item">No inspections yet.</li>{% endfor %}</ul>
-{% elif role == 'SK' %}
-  <h4>Inventory</h4>
-  <p>{{ materials|length }} materials</p>
-  <a href="{% url 'material_list' %}" class="btn btn-primary">View Inventory</a>
-{% elif role == 'ACC' %}
-  <h4>Invoices</h4>
-  <p>{{ invoices|length }} invoices</p>
-  <a href="{% url 'invoice_list' %}" class="btn btn-primary">View Invoices</a>
-{% elif role == 'PROC' %}
-  <h4>Purchase Orders</h4>
-  <p>{{ pos|length }} purchase orders</p>
-  <a href="{% url 'po_list' %}" class="btn btn-primary">View Purchase Orders</a>
-{% elif role == 'INT' %}
-  <h4>Projects</h4>
-  <ul class="list-group">{% for p in projects %}<li class="list-group-item">{{ p.name }} — {{ p.get_status_display }}</li>{% empty %}<li class="list-group-item">No projects yet.</li>{% endfor %}</ul>
-{% endif %}
+  <span class="welcome-role">{{ user.get_role_display }}</span>
+</section>
+
+<section class="metric-grid" aria-label="Workspace summary">
+  {% if role == 'ADMIN' %}
+  <div class="metric-card"><div class="metric-card-top"><span>Team members</span><span class="metric-card-index">01</span></div><strong class="metric-card-value">{{ users }}</strong><span class="metric-card-foot">People with workspace access</span></div>
+  <div class="metric-card"><div class="metric-card-top"><span>Projects</span><span class="metric-card-index">02</span></div><strong class="metric-card-value">{{ projects }}</strong><span class="metric-card-foot">Across the organization</span></div>
+  <div class="metric-card"><div class="metric-card-top"><span>Tasks</span><span class="metric-card-index">03</span></div><strong class="metric-card-value">{{ tasks }}</strong><span class="metric-card-foot">Tracked work items</span></div>
+  {% else %}
+  <div class="metric-card"><div class="metric-card-top"><span>{% if role == 'PM' or role == 'INT' %}Projects{% elif role == 'SM' %}Assigned tasks{% elif role == 'CW' %}Inspections{% elif role == 'SK' %}Materials{% elif role == 'ACC' %}Invoices{% elif role == 'PROC' %}Purchase orders{% endif %}</span><span class="metric-card-index">01</span></div><strong class="metric-card-value">{{ total|default:0 }}</strong><span class="metric-card-foot">Total records</span></div>
+  <div class="metric-card"><div class="metric-card-top"><span>{% if role == 'PM' or role == 'INT' %}Active projects{% elif role == 'SM' %}In progress{% elif role == 'CW' %}Warnings{% elif role == 'SK' %}Out of stock{% elif role == 'ACC' %}Pending{% elif role == 'PROC' %}Draft orders{% endif %}</span><span class="metric-card-index">02</span></div><strong class="metric-card-value">{{ active|default:0 }}</strong><span class="metric-card-foot">Needs attention</span></div>
+  <div class="metric-card"><div class="metric-card-top"><span>{% if role == 'PM' or role == 'INT' %}Completed projects{% elif role == 'SM' %}Completed tasks{% elif role == 'CW' %}Passed{% elif role == 'SK' %}In stock{% elif role == 'ACC' %}Overdue{% elif role == 'PROC' %}Received orders{% endif %}</span><span class="metric-card-index">03</span></div><strong class="metric-card-value">{{ completed|default:0 }}</strong><span class="metric-card-foot">{% if role == 'ACC' %}Past due{% else %}Current total{% endif %}</span></div>
+  {% endif %}
+</section>
+
+<div class="dashboard-grid">
+  <section class="surface-card panel-pad" aria-labelledby="activity-title">
+    <div class="section-heading">
+      <h2 id="activity-title">{% if role == 'ADMIN' %}Recent projects{% elif role == 'PM' or role == 'INT' %}Projects at a glance{% elif role == 'SM' %}Your next tasks{% elif role == 'CW' %}Recent inspections{% elif role == 'SK' %}Material snapshot{% elif role == 'ACC' %}Upcoming invoices{% elif role == 'PROC' %}Recent purchase orders{% endif %}</h2>
+      {% if role == 'ADMIN' or role == 'PM' or role == 'INT' %}<a href="{% url 'project_list' %}">View all →</a>
+      {% elif role == 'SM' %}<a href="{% url 'task_list' %}">View all →</a>
+      {% elif role == 'CW' %}<a href="{% url 'inspection_list' %}">View all →</a>
+      {% elif role == 'SK' %}<a href="{% url 'material_list' %}">View all →</a>
+      {% elif role == 'ACC' %}<a href="{% url 'invoice_list' %}">View all →</a>
+      {% elif role == 'PROC' %}<a href="{% url 'po_list' %}">View all →</a>{% endif %}
+    </div>
+    <div class="record-list">
+      {% if role == 'ADMIN' %}
+        {% for project in recent_projects %}
+        <div class="record-row"><div><strong>{{ project.name }}</strong><small>{{ project.location|default:'Location not set' }} · {{ project.manager|default:'No manager assigned' }}</small></div><span class="status-badge {% if project.status == 'ACTIVE' or project.status == 'DONE' %}is-success{% elif project.status == 'HOLD' %}is-warning{% else %}is-info{% endif %}">{{ project.get_status_display }}</span></div>
+        {% empty %}<div class="empty-state"><span class="empty-state-mark">P</span><strong>No projects yet</strong><p>Projects will appear here when your team creates them.</p></div>{% endfor %}
+      {% elif role == 'PM' or role == 'INT' %}
+        {% for project in projects %}
+        <div class="record-row"><div><strong>{{ project.name }}</strong><small>{{ project.location|default:'Location not set' }} · Starts {{ project.start_date|date:'d M Y' }}</small></div><span class="status-badge {% if project.status == 'ACTIVE' or project.status == 'DONE' %}is-success{% elif project.status == 'HOLD' %}is-warning{% else %}is-info{% endif %}">{{ project.get_status_display }}</span></div>
+        {% empty %}<div class="empty-state"><span class="empty-state-mark">P</span><strong>No projects yet</strong><p>Projects assigned to this workspace will appear here.</p></div>{% endfor %}
+      {% elif role == 'SM' %}
+        {% for task in tasks %}<div class="record-row"><div><strong>{{ task.title }}</strong><small>{{ task.project.name }} · {% if task.due_date %}Due {{ task.due_date|date:'d M Y' }}{% else %}No due date{% endif %}</small></div><span class="status-badge {% if task.status == 'DONE' %}is-success{% elif task.status == 'PROG' %}is-info{% else %}is-warning{% endif %}">{{ task.progress }}%</span></div>
+        {% empty %}<div class="empty-state"><span class="empty-state-mark">T</span><strong>No assigned tasks</strong><p>Your assigned work will appear here.</p></div>{% endfor %}
+      {% elif role == 'CW' %}
+        {% for inspection in inspections %}<div class="record-row"><div><strong>{{ inspection.title }}</strong><small>{{ inspection.project.name }} · {{ inspection.date|date:'d M Y' }}</small></div><span class="status-badge {% if inspection.result == 'PASS' %}is-success{% elif inspection.result == 'FAIL' %}is-danger{% else %}is-warning{% endif %}">{{ inspection.get_result_display }}</span></div>
+        {% empty %}<div class="empty-state"><span class="empty-state-mark">I</span><strong>No inspections yet</strong><p>Your inspection records will appear here.</p></div>{% endfor %}
+      {% elif role == 'SK' %}
+        {% for material in materials %}<div class="record-row"><div><strong>{{ material.name }}</strong><small>Reorder level: {{ material.reorder_level }} {{ material.unit }}</small></div><span class="status-badge {% if material.current_stock <= material.reorder_level %}is-warning{% else %}is-success{% endif %}">{{ material.current_stock }} {{ material.unit }}</span></div>
+        {% empty %}<div class="empty-state"><span class="empty-state-mark">M</span><strong>No materials yet</strong><p>Add materials to start tracking stock.</p></div>{% endfor %}
+      {% elif role == 'ACC' %}
+        {% for invoice in invoices %}<div class="record-row"><div><strong>{{ invoice.invoice_number }}</strong><small>{{ invoice.project.name }} · Due {{ invoice.due_date|date:'d M Y' }}</small></div><span class="status-badge {% if invoice.status == 'PAID' %}is-success{% elif invoice.status == 'OVER' %}is-danger{% else %}is-warning{% endif %}">{{ invoice.get_status_display }}</span></div>
+        {% empty %}<div class="empty-state"><span class="empty-state-mark">F</span><strong>No invoices yet</strong><p>Invoices will appear here as they are recorded.</p></div>{% endfor %}
+      {% elif role == 'PROC' %}
+        {% for po in pos %}<div class="record-row"><div><strong>{{ po.po_number }}</strong><small>{{ po.supplier.name }} · {{ po.project.name }}</small></div><span class="status-badge {% if po.status == 'RECV' %}is-success{% elif po.status == 'CANC' %}is-danger{% elif po.status == 'SENT' %}is-info{% else %}is-warning{% endif %}">{{ po.get_status_display }}</span></div>
+        {% empty %}<div class="empty-state"><span class="empty-state-mark">O</span><strong>No purchase orders yet</strong><p>Orders will appear here when they are created.</p></div>{% endfor %}
+      {% endif %}
+    </div>
+  </section>
+  <section class="surface-card panel-pad" aria-labelledby="actions-title">
+    <div class="section-heading"><h2 id="actions-title">Quick actions</h2></div>
+    <p class="muted-copy dashboard-helper">Jump straight to the tools you use most.</p>
+    <div class="action-list">
+      {% if role == 'ADMIN' %}
+        <a class="action-link" href="{% url 'project_create' %}"><span>Create a project</span><span aria-hidden="true">↗</span></a>
+        <a class="action-link" href="{% url 'user_create' %}"><span>Add a team member</span><span aria-hidden="true">↗</span></a>
+        <a class="action-link" href="{% url 'task_list' %}"><span>Review all tasks</span><span aria-hidden="true">↗</span></a>
+      {% elif role == 'PM' %}
+        <a class="action-link" href="{% url 'project_create' %}"><span>Create a project</span><span aria-hidden="true">↗</span></a>
+        <a class="action-link" href="{% url 'task_create' %}"><span>Assign a task</span><span aria-hidden="true">↗</span></a>
+        <a class="action-link" href="{% url 'inspection_list' %}"><span>Review inspections</span><span aria-hidden="true">↗</span></a>
+      {% elif role == 'SM' %}
+        <a class="action-link" href="{% url 'task_create' %}"><span>Create a task</span><span aria-hidden="true">↗</span></a>
+        <a class="action-link" href="{% url 'task_list' %}"><span>Update task progress</span><span aria-hidden="true">↗</span></a>
+        <a class="action-link" href="{% url 'material_list' %}"><span>Check inventory</span><span aria-hidden="true">↗</span></a>
+      {% elif role == 'CW' %}
+        <a class="action-link" href="{% url 'inspection_create' %}"><span>Record an inspection</span><span aria-hidden="true">↗</span></a>
+        <a class="action-link" href="{% url 'task_list' %}"><span>Review site tasks</span><span aria-hidden="true">↗</span></a>
+      {% elif role == 'SK' %}
+        <a class="action-link" href="{% url 'record_transaction' %}"><span>Record stock movement</span><span aria-hidden="true">↗</span></a>
+        <a class="action-link" href="{% url 'material_create' %}"><span>Add a material</span><span aria-hidden="true">↗</span></a>
+      {% elif role == 'ACC' %}
+        <a class="action-link" href="{% url 'invoice_create' %}"><span>Record an invoice</span><span aria-hidden="true">↗</span></a>
+        <a class="action-link" href="{% url 'po_list' %}"><span>Review purchase orders</span><span aria-hidden="true">↗</span></a>
+      {% elif role == 'PROC' %}
+        <a class="action-link" href="{% url 'po_create' %}"><span>Create a purchase order</span><span aria-hidden="true">↗</span></a>
+        <a class="action-link" href="{% url 'po_list' %}"><span>Review all orders</span><span aria-hidden="true">↗</span></a>
+      {% elif role == 'INT' %}
+        <a class="action-link" href="{% url 'project_list' %}"><span>Explore all projects</span><span aria-hidden="true">↗</span></a>
+      {% endif %}
+    </div>
+  </section>
+</div>
 {% endblock %}
