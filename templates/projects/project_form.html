@@ -1,4 +1,7 @@
 {% extends 'base.html' %}
-{% load crispy_forms_tags %}
 {% block title %}New project · Construction Manager{% endblock %}
-{% block content %}<div class="row justify-content-center"><div class="col-lg-8"><div class="card shadow-sm"><div class="card-body p-4"><h2 class="mb-3">Create project</h2><form method="post">{% csrf_token %}{{ form|crispy }}<button class="btn btn-primary" type="submit">Save project</button> <a class="btn btn-link" href="{% url 'project_list' %}">Cancel</a></form></div></div></div></div>{% endblock %}
+{% block topbar_title %}New project{% endblock %}
+{% block content %}
+{% url 'project_list' as back_url %}
+{% include 'partials/record_form.html' with section='WORKSPACE / PROJECTS' heading='Create project' intro='Set up the location, schedule, budget, and ownership for a new project.' submit_label='Save project' help_title='Plan with clarity' help_text='Give the project a clear name and realistic dates. A manager can be assigned now or later.' %}
+{% endblock %}

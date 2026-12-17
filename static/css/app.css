@@ -148,6 +148,9 @@ button, input, select, textarea { font: inherit; }
 .form-layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(220px, .7fr); gap: 1rem; align-items: start; }
 .form-card { padding: 1.6rem; }
 .form-help { padding: 1.35rem; }
+.form-card-intro { margin-bottom: 1.3rem; padding-bottom: 1.15rem; border-bottom: 1px solid var(--line); }
+.form-card-intro p { margin: .4rem 0 0; color: var(--muted); font-size: .79rem; }
+.form-help-icon { display: grid; place-items: center; width: 34px; height: 34px; margin-bottom: .9rem; border-radius: 9px; background: #eff3ed; color: #416052; font-size: .85rem; font-weight: 800; }
 .form-help h2 { margin: 0 0 .45rem; font-size: .95rem; font-weight: 750; }
 .form-help p, .form-help li { color: var(--muted); font-size: .8rem; line-height: 1.55; }
 .form-help ul { margin: .65rem 0 0; padding-left: 1.1rem; }
@@ -163,7 +166,7 @@ button, input, select, textarea { font: inherit; }
 .form-check-input { width: 1rem; height: 1rem; accent-color: var(--accent); }
 .alert { padding: .8rem 1rem; }
 .alert-danger { background: #fff0eb; color: #9d3e2d; }
-.form-card textarea { min-height: 112px; }
+.form-card textarea { min-height: 112px; height: 112px; resize: vertical; }
 .form-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; margin-top: 1.5rem; padding-top: 1.3rem; border-top: 1px solid var(--line); }
 
 /* Sign in */

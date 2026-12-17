@@ -1,0 +1,27 @@
+{% load crispy_forms_tags %}
+<div class="page-header">
+  <div>
+    <span class="page-eyebrow">{{ section }}</span>
+    <h1 class="page-title" id="form-title">{{ heading }}</h1>
+    <p class="page-description">{{ intro }}</p>
+  </div>
+  <div class="page-actions"><a class="btn btn-subtle" href="{{ back_url }}">← Back to list</a></div>
+</div>
+<div class="form-layout">
+  <section class="form-card" aria-labelledby="form-title">
+    <div class="form-card-intro"><span class="eyebrow-muted">RECORD DETAILS</span><p>Complete the fields below. Required fields are marked with an asterisk.</p></div>
+    <form method="post">
+      {% csrf_token %}
+      {{ form|crispy }}
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">{{ submit_label }}</button>
+        <a class="btn btn-subtle" href="{{ back_url }}">Cancel</a>
+      </div>
+    </form>
+  </section>
+  <aside class="form-help" aria-labelledby="form-help-title">
+    <span class="form-help-icon" aria-hidden="true">i</span>
+    <h2 id="form-help-title">{{ help_title }}</h2>
+    <p>{{ help_text }}</p>
+  </aside>
+</div>
