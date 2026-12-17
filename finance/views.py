@@ -16,7 +16,7 @@ def invoice_list(request):
 @login_required
 @role_required([CustomUser.Roles.ACCOUNTANT, CustomUser.Roles.ADMIN])
 def invoice_create(request):
-    form = InvoiceForm(request.POST or None)
+    form = InvoiceForm(request.POST if request.method == 'POST' else None)
     if form.is_valid():
         inv = form.save(commit=False)
         inv.recorded_by = request.user

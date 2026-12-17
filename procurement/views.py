@@ -16,7 +16,7 @@ def po_list(request):
 @login_required
 @role_required([CustomUser.Roles.PROCUREMENT, CustomUser.Roles.ADMIN])
 def po_create(request):
-    form = PurchaseOrderForm(request.POST or None)
+    form = PurchaseOrderForm(request.POST if request.method == 'POST' else None)
     if form.is_valid():
         po = form.save(commit=False)
         po.created_by = request.user

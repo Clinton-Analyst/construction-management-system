@@ -16,7 +16,7 @@ def material_list(request):
 @login_required
 @role_required([CustomUser.Roles.ADMIN, CustomUser.Roles.STOREKEEPER])
 def material_create(request):
-    form = MaterialForm(request.POST or None)
+    form = MaterialForm(request.POST if request.method == 'POST' else None)
     if form.is_valid():
         form.save()
         messages.success(request, "Material added.")
@@ -26,7 +26,7 @@ def material_create(request):
 @login_required
 @role_required([CustomUser.Roles.STOREKEEPER, CustomUser.Roles.ADMIN])
 def record_transaction(request):
-    form = StockTransactionForm(request.POST or None)
+    form = StockTransactionForm(request.POST if request.method == 'POST' else None)
     if form.is_valid():
         txn = form.save(commit=False)
         txn.recorded_by = request.user

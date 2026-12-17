@@ -16,7 +16,7 @@ def inspection_list(request):
 @login_required
 @role_required([CustomUser.Roles.CLERK, CustomUser.Roles.ADMIN])
 def inspection_create(request):
-    form = InspectionForm(request.POST or None)
+    form = InspectionForm(request.POST if request.method == 'POST' else None)
     if form.is_valid():
         insp = form.save(commit=False)
         insp.inspector = request.user

@@ -16,7 +16,7 @@ def project_list(request):
 @login_required
 @role_required([CustomUser.Roles.ADMIN, CustomUser.Roles.PROJECT_MANAGER])
 def project_create(request):
-    form = ProjectForm(request.POST or None)
+    form = ProjectForm(request.POST if request.method == 'POST' else None)
     if form.is_valid():
         form.save()
         messages.success(request, "Project created.")
@@ -34,7 +34,7 @@ def task_list(request):
 @role_required([CustomUser.Roles.ADMIN, CustomUser.Roles.PROJECT_MANAGER,
                 CustomUser.Roles.SITE_MANAGER])
 def task_create(request):
-    form = TaskForm(request.POST or None)
+    form = TaskForm(request.POST if request.method == 'POST' else None)
     if form.is_valid():
         form.save()
         messages.success(request, "Task created.")

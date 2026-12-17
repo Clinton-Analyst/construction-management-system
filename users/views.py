@@ -87,7 +87,7 @@ def user_list(request):
 @login_required
 @role_required([CustomUser.Roles.ADMIN])
 def user_create(request):
-    form = CustomUserForm(request.POST or None)
+    form = CustomUserForm(request.POST if request.method == 'POST' else None)
     if form.is_valid():
         form.save()
         messages.success(request, "User created.")
