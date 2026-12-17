@@ -1,4 +1,7 @@
 {% extends 'base.html' %}
-{% load crispy_forms_tags %}
 {% block title %}Stock transaction · Construction Manager{% endblock %}
-{% block content %}<div class="row justify-content-center"><div class="col-lg-7"><div class="card shadow-sm"><div class="card-body p-4"><h2 class="mb-3">Record stock transaction</h2><form method="post">{% csrf_token %}{{ form|crispy }}<button class="btn btn-primary" type="submit">Record transaction</button> <a class="btn btn-link" href="{% url 'material_list' %}">Cancel</a></form></div></div></div></div>{% endblock %}
+{% block topbar_title %}Stock transaction{% endblock %}
+{% block content %}
+{% url 'material_list' as back_url %}
+{% include 'partials/record_form.html' with section='OPERATIONS / INVENTORY' heading='Record stock movement' intro='Log materials received or issued to keep the stock count current.' submit_label='Record transaction' help_title='Check the quantity' help_text='Choose Received when stock arrives and Issued when stock leaves. Issued quantities cannot exceed the available balance.' %}
+{% endblock %}

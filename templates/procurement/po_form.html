@@ -1,4 +1,7 @@
 {% extends 'base.html' %}
-{% load crispy_forms_tags %}
 {% block title %}New purchase order · Construction Manager{% endblock %}
-{% block content %}<div class="row justify-content-center"><div class="col-lg-8"><div class="card shadow-sm"><div class="card-body p-4"><h2 class="mb-3">Create purchase order</h2><p class="text-muted">Suppliers and projects can be maintained in Django Admin.</p><form method="post">{% csrf_token %}{{ form|crispy }}<button class="btn btn-primary" type="submit">Save purchase order</button> <a class="btn btn-link" href="{% url 'po_list' %}">Cancel</a></form></div></div></div></div>{% endblock %}
+{% block topbar_title %}New purchase order{% endblock %}
+{% block content %}
+{% url 'po_list' as back_url %}
+{% include 'partials/record_form.html' with section='OPERATIONS / PROCUREMENT' heading='Create purchase order' intro='Record a supplier order and connect its cost to a project.' submit_label='Save purchase order' help_title='Before you save' help_text='Use a unique order number and confirm the supplier, project, and amount. Ask a workspace administrator if a supplier is missing.' %}
+{% endblock %}

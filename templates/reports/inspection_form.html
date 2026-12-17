@@ -1,4 +1,7 @@
 {% extends 'base.html' %}
-{% load crispy_forms_tags %}
 {% block title %}New inspection · Construction Manager{% endblock %}
-{% block content %}<div class="row justify-content-center"><div class="col-lg-8"><div class="card shadow-sm"><div class="card-body p-4"><h2 class="mb-3">Record inspection</h2><form method="post">{% csrf_token %}{{ form|crispy }}<button class="btn btn-primary" type="submit">Save inspection</button> <a class="btn btn-link" href="{% url 'inspection_list' %}">Cancel</a></form></div></div></div></div>{% endblock %}
+{% block topbar_title %}New inspection{% endblock %}
+{% block content %}
+{% url 'inspection_list' as back_url %}
+{% include 'partials/record_form.html' with section='OPERATIONS / INSPECTIONS' heading='Record inspection' intro='Document a site check and share its outcome with the team.' submit_label='Save inspection' help_title='Describe the finding' help_text='Give the inspection a specific title and include enough detail for teammates to understand the result.' %}
+{% endblock %}

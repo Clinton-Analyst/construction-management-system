@@ -99,6 +99,8 @@ button, input, select, textarea { font: inherit; }
 .cell-primary { display: block; color: var(--ink); font-weight: 750; }
 .cell-secondary { display: block; max-width: 280px; margin-top: .18rem; color: #7a8983; font-size: .73rem; line-height: 1.45; }
 .cell-mono { font-variant-numeric: tabular-nums; font-weight: 700; }
+.team-person { display: flex; align-items: center; gap: .65rem; white-space: nowrap; }
+.team-person .user-avatar { width: 32px; height: 32px; flex-basis: 32px; }
 .status-badge { display: inline-flex; align-items: center; gap: .38rem; padding: .3rem .56rem; border: 1px solid #e3e8e3; border-radius: 99px; background: #f3f5f2; color: #586b63; font-size: .7rem; font-weight: 800; white-space: nowrap; }
 .status-badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .status-badge.is-success { background: #eaf5ec; border-color: #d7ebdc; color: #2f744c; }

@@ -1,4 +1,7 @@
 {% extends 'base.html' %}
-{% load crispy_forms_tags %}
 {% block title %}New material · Construction Manager{% endblock %}
-{% block content %}<div class="row justify-content-center"><div class="col-lg-7"><div class="card shadow-sm"><div class="card-body p-4"><h2 class="mb-3">Add material</h2><form method="post">{% csrf_token %}{{ form|crispy }}<button class="btn btn-primary" type="submit">Save material</button> <a class="btn btn-link" href="{% url 'material_list' %}">Cancel</a></form></div></div></div></div>{% endblock %}
+{% block topbar_title %}New material{% endblock %}
+{% block content %}
+{% url 'material_list' as back_url %}
+{% include 'partials/record_form.html' with section='OPERATIONS / INVENTORY' heading='Add material' intro='Create a material record so stock can be tracked accurately.' submit_label='Save material' help_title='Set a useful threshold' help_text='The reorder level helps your team see when stock is running low. Choose the unit used to count this material.' %}
+{% endblock %}

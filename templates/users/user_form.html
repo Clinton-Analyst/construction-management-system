@@ -1,11 +1,7 @@
 {% extends 'base.html' %}
-{% load crispy_forms_tags %}
-{% block title %}New user · Construction Manager{% endblock %}
+{% block title %}New team member · Construction Manager{% endblock %}
+{% block topbar_title %}New team member{% endblock %}
 {% block content %}
-<div class="row justify-content-center"><div class="col-lg-7">
-  <div class="card shadow-sm"><div class="card-body p-4">
-    <h2 class="mb-3">Create user</h2>
-    <form method="post">{% csrf_token %}{{ form|crispy }}<button class="btn btn-primary" type="submit">Create user</button> <a class="btn btn-link" href="{% url 'user_list' %}">Cancel</a></form>
-  </div></div>
-</div></div>
+{% url 'user_list' as back_url %}
+{% include 'partials/record_form.html' with section='ADMINISTRATION / TEAM' heading='Add team member' intro='Create an account and choose the access role for this person.' submit_label='Create account' help_title='Choose the right role' help_text='The selected role determines which parts of the workspace this person can access. Use a strong password and share it privately.' %}
 {% endblock %}

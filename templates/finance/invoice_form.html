@@ -1,4 +1,7 @@
 {% extends 'base.html' %}
-{% load crispy_forms_tags %}
 {% block title %}New invoice · Construction Manager{% endblock %}
-{% block content %}<div class="row justify-content-center"><div class="col-lg-8"><div class="card shadow-sm"><div class="card-body p-4"><h2 class="mb-3">Record invoice</h2><form method="post">{% csrf_token %}{{ form|crispy }}<button class="btn btn-primary" type="submit">Save invoice</button> <a class="btn btn-link" href="{% url 'invoice_list' %}">Cancel</a></form></div></div></div></div>{% endblock %}
+{% block topbar_title %}New invoice{% endblock %}
+{% block content %}
+{% url 'invoice_list' as back_url %}
+{% include 'partials/record_form.html' with section='OPERATIONS / FINANCE' heading='Record invoice' intro='Capture a vendor charge with its due date and payment status.' submit_label='Save invoice' help_title='Keep records clear' help_text='Use the invoice number from the vendor document and double-check the amount, project, and due date.' %}
+{% endblock %}
